@@ -9,7 +9,7 @@ from fastapi.responses import Response
 from httpx2 import AsyncClient, RequestError, TimeoutException
 from httpx2 import Response as httpx_Response
 
-from src.congif import settings
+from src.config import settings
 
 
 @asynccontextmanager
@@ -31,7 +31,7 @@ class ProxyRequest:
     body: bytes
 
 
-def get_movies_link(path: str):
+def get_proxy_link(path: str):
     if path.startswith("/api/movies"):
         use_new = random.randrange(100) < settings.routing.movies_migration_percent
         return settings.routing.movies_service_url if use_new else settings.routing.monolith_url
@@ -64,10 +64,10 @@ async def proxy_request(client: AsyncClient, parsed_request: ProxyRequest, url: 
 
 
 @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"])
-async def proxy(request: Request, path: str):
+async def proxy(request: Request):
     client: AsyncClient = request.app.state.client
     parsed_request = await parse_request(request=request)
-    url = get_movies_link(parsed_request.path)
+    url = get_proxy_link(parsed_request.path)
     response = await proxy_request(client, parsed_request, url)
     return Response(status_code=response.status_code, headers=response.headers, content=response)
 
