@@ -14,7 +14,7 @@ go.work
 
 # Go build and test cache
 .go/
-
+__pycache__
 # Compiled Object files, Static and Dynamic libs
 *.o
 *.a
