@@ -2,8 +2,6 @@ FROM python:3.12-slim-bookworm AS builder
 
 WORKDIR /app
 
-RUN pip config --user set global.index-url https://pypi-mirror.gitverse.ru/simple/
-
 RUN pip install --no-cache-dir uv~=0.9
 
 COPY pyproject.toml uv.lock ./
