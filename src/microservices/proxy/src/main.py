@@ -63,13 +63,18 @@ async def proxy_request(client: AsyncClient, parsed_request: ProxyRequest, url: 
     return response
 
 
+@app.get("/health")
+async def health() -> dict[str, bool]:
+    return {"status": True}
+
+
 @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"])
 async def proxy(request: Request):
     client: AsyncClient = request.app.state.client
     parsed_request = await parse_request(request=request)
     url = get_proxy_link(parsed_request.path)
     response = await proxy_request(client, parsed_request, url)
-    return Response(status_code=response.status_code, headers=response.headers, content=response)
+    return Response(status_code=response.status_code, headers=response.headers, content=response.content)
 
 
 if __name__ == "__main__":

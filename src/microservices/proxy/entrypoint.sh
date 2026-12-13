@@ -1,8 +1,10 @@
 #!/bin/sh
-echo "[entrypoint] Starting uvicorn..."
+PORT="${PORT:-8000}"
+
+echo "[entrypoint] Starting uvicorn on port ${PORT}..."
 exec uvicorn "src.main:app" \
     --host 0.0.0.0 \
-    --port 8000 \
+    --port "${PORT}" \
     --no-access-log \
     --loop uvloop \
     --http httptools \
