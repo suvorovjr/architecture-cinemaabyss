@@ -4,6 +4,9 @@ metadata:
   name: cinemaabyss-config
   namespace: cinemaabyss
 data:
+  # Kafka configuration 
+  KAFKA_BROKERS: kafka:9092
+  
   # Database configuration
   DB_HOST: "postgres"
   DB_PORT: "5432"
