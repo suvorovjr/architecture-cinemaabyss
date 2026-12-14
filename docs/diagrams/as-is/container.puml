@@ -1,0 +1,28 @@
+@startuml
+!include <C4/C4_Container>
+SHOW_PERSON_OUTLINE()
+
+Person(user, "User", "Пользователь сервиса (Smart TV, Mob UI, Web UI)")
+
+System_Boundary(online_cinema, "Сервис просмотра контента") {
+    Container(online_cinema_service, "Online Cinema Service", "Go", "Единый монолит: пользователи, подписки, платежи, скидки, метаданные фильмов, оценки, избранное")
+    ContainerDb(cinema_db, "Cinema DB", "PostgreSQL", "Единая БД: пользователи, подписки, платежи, контент")
+    ContainerDb(s3, "Video Storage", "S3", "Хранение видеоконтента")
+    ContainerQueue(rabbit_mq, "Event Bus", "RabbitMQ", "Обмен событиями просмотров и рекомендациями с внешней системой")
+}
+
+System_Ext(payment_gateway, "Платёжный шлюз", "Проводит все платежи подписок")
+System_Ext(recommendation_system, "Внешняя рекомендательная система", "Формирует рекомендации для пользователей")
+
+Rel_D(user, online_cinema_service, "Просмотр контента", "HTTPS/REST")
+Rel_D(online_cinema_service, cinema_db, "Чтение и запись данных", "SQL")
+Rel_D(online_cinema_service, s3, "Чтение и загрузка видео", "S3 API/HTTPS")
+Rel_L(online_cinema_service, payment_gateway, "Проведение платежей", "HTTPS/REST")
+
+Rel_R(online_cinema_service, rabbit_mq, "Публикует события просмотров", "AMQP")
+Rel_L(rabbit_mq, online_cinema_service, "Доставляет рекомендации", "AMQP")
+Rel_R(rabbit_mq, recommendation_system, "Передаёт события просмотров", "AMQP")
+Rel_L(recommendation_system, rabbit_mq, "Публикует рекомендации", "AMQP")
+
+SHOW_LEGEND()
+@enduml

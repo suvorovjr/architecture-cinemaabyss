@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Context>
+SHOW_PERSON_OUTLINE()
+
+Person(user, "User", "Пользователь сервиса (Smart TV, Mob UI, Web UI)")
+
+System(online_cinema, "Кинобездна", "Онлайн-кинотеатр: каталог фильмов, просмотр, подписки, оценки и избранное")
+System_Ext(payment_gateway, "Платёжный шлюз", "Проводит все платежи подписок")
+System_Ext(recommendation_system, "Внешняя рекомендательная система", "Формирует рекомендации для пользователей")
+
+Rel_D(user, online_cinema, "Просмотр контента", "HTTPS/REST")
+Rel_L(online_cinema, payment_gateway, "Проведение платежей", "HTTPS/REST")
+Rel_R(online_cinema, recommendation_system, "Передаёт события просмотров", "AMQP")
+Rel_L(recommendation_system, online_cinema, "Публикует рекомендации", "AMQP")
+
+SHOW_LEGEND()
+@enduml

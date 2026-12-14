@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: events-service # имя Deployment, уникальное в namespace (!)
+  namespace: cinemaabyss # в каком namespace создать
+  labels:
+    app: events-service # метки самого Deployment (для поиска через kubectl)
+spec:
+  replicas: 1 # сколько копий пода держать запущенными
+  selector: # КАК Deployment находит «свои» поды:
+    matchLabels:
+      app: events-service #   все поды с меткой app=events-service — мои.
+  strategy: # как обновлять поды при смене версии образа
+    type: RollingUpdate # по одному: новый поднялся → старый убит (без простоя)
+    rollingUpdate:
+      maxSurge: 1 # можно временно иметь на 1 под больше, чем replicas
+      maxUnavailable: 0 # ни одного момента с меньшим числом рабочих подов
+
+  template:
+    metadata:
+      labels:
+        app: events-service
+    spec:
+      containers:
+      - name: events-service # имя контейнера внутри пода (для логов: -c events-service)
+        image: ghcr.io/suvorovjr/architecture-cinemaabyss/events-service:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8082
+        env:
+        - name: PORT
+          value: "8082"        # приложение читает PORT и слушает его — должно совпасть с containerPort
+        envFrom:
+        - configMapRef:
+            name: cinemaabyss-config
+
+        resources:
+          limits:
+            cpu: "300m"
+            memory: "256Mi"
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+
+        readinessProbe:
+          httpGet:
+            path: /api/events/health
+            port: 8082
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /api/events/health
+            port: 8082
+          initialDelaySeconds: 15
+          periodSeconds: 20
+      restartPolicy: Always
+      imagePullSecrets:
+        - name: dockerconfigjson
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: events-service
+  namespace: cinemaabyss
+spec:
+  selector:
+    app: events-service        # на какие поды слать трафик — по той же метке из template
+  ports:
+  - port: 8082
+    targetPort: 8082
+  type: ClusterIP   
+  

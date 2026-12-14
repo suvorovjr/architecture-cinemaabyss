@@ -1,0 +1,86 @@
+@startuml
+!include <C4/C4_Container>
+SHOW_PERSON_OUTLINE()
+
+skinparam nodesep 60
+skinparam ranksep 70
+' Если стрелки всё ещё путаются, раскомментируй (прямые углы вместо кривых):
+' skinparam linetype ortho
+
+Person(user, "User", "Пользователь сервиса (Smart TV, Mob UI, Web UI)")
+
+System_Ext(payment_gateway, "Платёжный шлюз", "Проводит все платежи подписок")
+
+System_Boundary(online_cinema, "Кинобездна", "Онлайн-сервис просмотра контента") {
+    ' --- Уровень входа ---
+    Container(proxy_service, "API Gateway", "Go", "Единая точка входа, маршрутизация запросов")
+
+    ' --- Уровень агрегации / приёма событий ---
+    Container(bff_service, "BFF", "Go", "Агрегация данных под тип пользовательского устройства")
+    Container(tracking_service, "Tracking Service", "Go", "Принимает события просмотра от клиентов и публикует их в Kafka")
+
+    ' --- Доменные сервисы ---
+    Container(billing_service, "Billing Service", "Go", "Проведение платежей и работа с подписками")
+    Container(user_service, "User Service", "Go", "Пользовательские данные и выдача токенов авторизации")
+    Container(content_service, "Content Service", "Go", "Хранение и выдача контента пользователям")
+    Container(engagment_service, "Engagement Service", "Go", "Отзывы, лайки, просмотры и рекомендации от рекомендательной системы")
+    ContainerQueue(kafka, "Event Bus", "Kafka", "Обмен сообщениями внутри системы")
+
+    ' --- Хранилища ---
+    ContainerDb(billing_db, "Billing DB", "PostgreSQL", "Подписки и платежи")
+    ContainerDb(user_db, "User DB", "PostgreSQL", "Пользователи и их сессии")
+    ContainerDb(content_db, "Content DB", "PostgreSQL", "Метаданные контента")
+    ContainerDb(s3, "Video Storage", "S3", "Видеоконтент")
+    ContainerDb(engagment_db, "Engagement DB", "PostgreSQL", "Пользовательская активность")
+}
+
+System_Ext(recommendation_system, "Внешняя рекомендательная система", "Формирует рекомендации для пользователей")
+
+' ===== Подсказки раскладки (сами не рисуются) =====
+Lay_R(bff_service, tracking_service)
+Lay_D(billing_db, payment_gateway)
+Lay_R(billing_service, user_service)
+Lay_R(user_service, content_service)
+Lay_R(content_service, engagment_service)
+Lay_R(engagment_service, kafka)
+Lay_R(billing_db, user_db)
+Lay_R(user_db, content_db)
+Lay_R(content_db, s3)
+Lay_R(s3, engagment_db)
+Lay_R(engagment_db, recommendation_system)
+
+' ===== Вход =====
+Rel_D(user, proxy_service, "Запросы клиентов", "HTTPS/REST")
+
+' ===== Gateway -> сервисы =====
+Rel_D(proxy_service, billing_service, "Платежи и подписки", "REST")
+Rel_D(proxy_service, user_service, "Аутентификация, профиль", "REST")
+Rel_D(proxy_service, content_service, "Каталог и контент", "REST")
+Rel_D(proxy_service, engagment_service, "Отзывы, лайки", "REST")
+Rel_D(proxy_service, bff_service, "Агрегированные запросы", "REST")
+Rel_D(proxy_service, tracking_service, "События просмотра", "REST")
+
+' ===== BFF -> сервисы =====
+Rel_D(bff_service, billing_service, "Статус подписки", "REST")
+Rel_D(bff_service, user_service, "Данные пользователя", "REST")
+Rel_D(bff_service, content_service, "Метаданные фильмов", "REST")
+Rel_D(bff_service, engagment_service, "Рекомендации, оценки", "REST")
+
+' ===== Сервисы -> хранилища =====
+Rel_D(billing_service, billing_db, "Чтение/запись", "SQL")
+Rel_D(user_service, user_db, "Чтение/запись", "SQL")
+Rel_D(content_service, content_db, "Чтение/запись", "SQL")
+Rel_D(content_service, s3, "Ссылки на видео", "S3 API")
+Rel_D(engagment_service, engagment_db, "Чтение/запись", "SQL")
+
+' ===== Асинхронный поток событий =====
+Rel_D(tracking_service, kafka, "Публикует события просмотра", "Kafka")
+Rel_L(kafka, engagment_service, "Доставляет события просмотра", "Kafka")
+
+' ===== Внешние системы =====
+BiRel_L(billing_service, payment_gateway, "Платёж / callback о статусе", "HTTPS")
+BiRel_D(engagment_service, recommendation_system, "Активность / рекомендации", "HTTPS/REST")
+
+
+SHOW_LEGEND()
+@enduml

@@ -5,7 +5,29 @@
 1. Спроектируйте to be архитектуру КиноБездны, разделив всю систему на отдельные домены и организовав интеграционное взаимодействие и единую точку вызова сервисов.
 Результат представьте в виде контейнерной диаграммы в нотации С4.
 Добавьте ссылку на файл в этот шаблон
-[ссылка на файл](ссылка)
+**To-Be: диаграмма контейнеров (C4)**: [docs/diagrams/to-be/container.puml](docs/diagrams/to-be/container.puml)
+
+![To-Be: диаграмма контейнеров](docs/diagrams/to-be/container.svg)
+
+<details>
+<summary>To-Be: диаграмма контекста</summary>
+
+Исходник: [docs/diagrams/to-be/context.puml](docs/diagrams/to-be/context.puml)
+
+![To-Be: диаграмма контекста](docs/diagrams/to-be/context.svg)
+
+</details>
+
+<details>
+<summary>As-Is: диаграммы контекста и контейнеров</summary>
+
+Исходники: [docs/diagrams/as-is/context.puml](docs/diagrams/as-is/context.puml), [docs/diagrams/as-is/container.puml](docs/diagrams/as-is/container.puml)
+
+![As-Is: диаграмма контекста](docs/diagrams/as-is/context.svg)
+
+![As-Is: диаграмма контейнеров](docs/diagrams/as-is/container.svg)
+
+</details>
 
 # Задание 2
 
@@ -59,6 +81,14 @@
 Необходимые тесты для проверки этого API вызываются при запуске npm run test:local из папки tests/postman 
 Приложите скриншот тестов и скриншот состояния топиков Kafka из UI http://localhost:8090 
 
+**Результат: Postman-тесты (`npm run test:local`)**
+
+![Postman-тесты](docs/test_screenshots/postman_tests.png)
+
+**Результат: топики Kafka в Kafka UI**
+
+![Топики Kafka](docs/test_screenshots/kafka_ui.png)
+
 # Задание 3
 
 Команда начала переезд в Kubernetes для лучшего масштабирования и повышения надежности. 
@@ -108,6 +138,10 @@ jobs:
 ```
 Как только сборка отработает и в github registry появятся ваши образы, можно переходить к блоку настройки Kubernetes
 Успешным результатом данного шага является "зеленая" сборка и "зеленые" тесты
+
+**Результат: образы в GitHub Container Registry**
+
+![Образы в GHCR](docs/test_screenshots/ci.png)
 
 
 ### Proxy в Kubernetes
@@ -275,6 +309,15 @@ cat .docker/config.json | base64
 #### Шаг 3
 Добавьте сюда скриншота вывода при вызове https://cinemaabyss.example.com/api/movies и  скриншот вывода event-service после вызова тестов.
 
+**Результат: вывод http://cinemaabyss.example.com/api/movies**
+
+![Вывод /api/movies в Kubernetes](docs/test_screenshots/kuber_movies.png)
+
+**Результат: тесты против кластера (`npm run test:kubernetes`)**
+
+![Тесты в Kubernetes](docs/test_screenshots/kuber_tests.png)
+
+
 
 # Задание 4
 Для простоты дальнейшего обновления и развертывания вам как архитектуру необходимо так же реализовать helm-чарты для прокси-сервиса и проверить работу 
@@ -349,6 +392,14 @@ minikube tunnel
 Потом вызовите 
 https://cinemaabyss.example.com/api/movies
 и приложите скриншот развертывания helm и вывода https://cinemaabyss.example.com/api/movies
+
+**Результат: релиз Helm развёрнут (`helm list -n cinemaabyss`)**
+
+![Релиз Helm](docs/test_screenshots/helm_containers.png)
+
+**Результат: вывод http://cinemaabyss.example.com/api/movies после установки через Helm**
+
+![Вывод /api/movies после Helm](docs/test_screenshots/helm_movies.png)
 
 ## Удаляем все
 
