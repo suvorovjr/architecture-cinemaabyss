@@ -393,6 +393,14 @@ minikube tunnel
 https://cinemaabyss.example.com/api/movies
 и приложите скриншот развертывания helm и вывода https://cinemaabyss.example.com/api/movies
 
+**Результат: релиз Helm развёрнут (`helm list -n cinemaabyss`)**
+
+![Релиз Helm](docs/test_screenshots/helm_containers.png)
+
+**Результат: вывод http://cinemaabyss.example.com/api/movies после установки через Helm**
+
+![Вывод /api/movies после Helm](docs/test_screenshots/helm_movies.png)
+
 ## Удаляем все
 
 ```bash
